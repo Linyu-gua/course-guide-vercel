@@ -1,0 +1,91 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model CourseType {
+  id        String       @id @default(uuid())
+  name      String
+  parentId  String?
+  parent    CourseType?  @relation("SubTypes", fields: [parentId], references: [id])
+  subTypes  CourseType[] @relation("SubTypes")
+  courses   Course[]
+  isSystem  Boolean      @default(false)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@unique([name, parentId])
+}
+
+model Teacher {
+  id        String    @id @default(uuid())
+  name      String
+  reviews   Review[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Course {
+  id          String    @id @default(uuid())
+  name        String
+  description String?
+  typeId      String
+  type        CourseType @relation(fields: [typeId], references: [id])
+  reviews     Review[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Tag {
+  id        String       @id @default(uuid())
+  name      String       @unique
+  count     Int          @default(0)
+  reviews   ReviewTag[]
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+}
+
+model Review {
+  id          String       @id @default(uuid())
+  content     String
+  courseId    String
+  course      Course       @relation(fields: [courseId], references: [id])
+  teacherId   String?
+  teacher     Teacher?     @relation(fields: [teacherId], references: [id])
+  tags        ReviewTag[]
+  likes       ReviewLike[]
+  likeCount   Int          @default(0)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model ReviewTag {
+  reviewId String
+  tagId    String
+  review   Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  tag      Tag    @relation(fields: [tagId], references: [id])
+
+  @@id([reviewId, tagId])
+}
+
+model ReviewLike {
+  id        String   @id @default(uuid())
+  reviewId  String
+  review    Review   @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  userAgent String
+  createdAt DateTime @default(now())
+
+  @@unique([reviewId, userAgent])
+}
+
+model HelpDoc {
+  id        String   @id @default(uuid())
+  title     String
+  content   String
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
